@@ -1153,14 +1153,46 @@ const TesterDashboard = () => {
 // Main App Component
 function App() {
   const [selectedRole, setSelectedRole] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleRoleSelect = (role) => {
+  // Check for existing session on app load
+  useEffect(() => {
+    const savedUser = localStorage.getItem('sdlc_user');
+    if (savedUser) {
+      try {
+        const userData = JSON.parse(savedUser);
+        setCurrentUser(userData);
+        setSelectedRole(userData.role);
+      } catch (error) {
+        localStorage.removeItem('sdlc_user');
+      }
+    }
+    setIsLoading(false);
+  }, []);
+
+  const handleLogin = (role, userData) => {
     setSelectedRole(role);
+    setCurrentUser(userData);
   };
 
   const handleLogout = () => {
     setSelectedRole(null);
+    setCurrentUser(null);
+    localStorage.removeItem('sdlc_user');
+    toast.success('Logged out successfully');
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading SDLC Manager...</p>
+        </div>
+      </div>
+    );
+  }
 
   const renderDashboard = () => {
     switch (selectedRole) {
