@@ -17,45 +17,74 @@ import { toast } from 'sonner';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-// Role Selection Component
-const RoleSelection = ({ onRoleSelect }) => {
-  const roles = [
-    {
-      id: 'client',
-      title: 'Client',
-      description: 'Submit requirements and track project progress',
-      icon: '👤',
-      color: 'from-blue-500 to-cyan-600'
-    },
-    {
-      id: 'manager',
-      title: 'Project Manager',
-      description: 'Review requirements, assign tasks, and monitor progress',
-      icon: '👨‍💼',
-      color: 'from-green-500 to-emerald-600'
-    },
-    {
-      id: 'developer',
-      title: 'Developer',
-      description: 'Work on assigned tasks and report progress',
-      icon: '👩‍💻',
-      color: 'from-orange-500 to-red-600'
-    },
-    {
-      id: 'tester',
-      title: 'Tester',
-      description: 'Create test cases, execute tests, and report bugs',
-      icon: '🧪',
-      color: 'from-purple-500 to-indigo-600'
+// Demo Users Configuration
+const DEMO_USERS = [
+  { email: 'manager@demo.com', password: 'password', role: 'manager', name: 'Project Manager' },
+  { email: 'client@demo.com', password: 'password', role: 'client', name: 'Client' },
+  { email: 'dev@demo.com', password: 'password', role: 'developer', name: 'Developer' },
+  { email: 'tester@demo.com', password: 'password', role: 'tester', name: 'Tester' }
+];
+
+// Login Component
+const LoginPage = ({ onLogin }) => {
+  const [loginForm, setLoginForm] = useState({
+    email: '',
+    password: ''
+  });
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      // Find user by email
+      const user = DEMO_USERS.find(u => u.email.toLowerCase() === loginForm.email.toLowerCase());
+      
+      if (!user) {
+        toast.error('Invalid email address. Please use one of the demo accounts.');
+        setIsLoading(false);
+        return;
+      }
+
+      if (user.password !== loginForm.password) {
+        toast.error('Invalid password. Use "password" for all demo accounts.');
+        setIsLoading(false);
+        return;
+      }
+
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      // Save user to localStorage
+      localStorage.setItem('sdlc_user', JSON.stringify({
+        email: user.email,
+        role: user.role,
+        name: user.name
+      }));
+
+      toast.success(`Welcome back, ${user.name}!`);
+      onLogin(user.role, user);
+    } catch (error) {
+      toast.error('Login failed. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
-  ];
+  };
+
+  const handleDemoLogin = (demoUser) => {
+    setLoginForm({
+      email: demoUser.email,
+      password: demoUser.password
+    });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-gray-100">
       {/* Hero Section */}
       <div className="relative">
         <div 
-          className="h-96 bg-cover bg-center relative"
+          className="h-64 bg-cover bg-center relative"
           style={{
             backgroundImage: 'url("https://images.unsplash.com/photo-1579403124614-197f69d8187b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwxfHxzb2Z0d2FyZSUyMGRldmVsb3BtZW50fGVufDB8fHx8MTc1OTQyODg3OXww&ixlib=rb-4.1.0&q=85")'
           }}
@@ -63,88 +92,139 @@ const RoleSelection = ({ onRoleSelect }) => {
           <div className="absolute inset-0 bg-gradient-to-r from-slate-900/80 to-slate-900/40"></div>
           <div className="relative z-10 flex items-center justify-center h-full">
             <div className="text-center text-white px-6">
-              <h1 className="text-5xl lg:text-6xl font-bold mb-4 tracking-tight">SDLC Manager</h1>
-              <p className="text-xl lg:text-2xl text-slate-200 mb-8 max-w-2xl mx-auto">
+              <h1 className="text-4xl lg:text-5xl font-bold mb-2 tracking-tight">SDLC Manager</h1>
+              <p className="text-lg text-slate-200">
                 Complete Software Development Lifecycle Management Platform
               </p>
-              <div className="text-sm text-slate-300 uppercase tracking-widest">
-                Requirements • Development • Testing • Deployment • Monitoring
-              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Role Selection */}
-      <div className="container mx-auto px-6 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Select Your Role</h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Choose your role to access the appropriate dashboard and tools for your responsibilities
-          </p>
-        </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-          {roles.map((role) => (
-            <Card 
-              key={role.id} 
-              className="group cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-0 overflow-hidden"
-              onClick={() => onRoleSelect(role.id)}
-              data-testid={`role-select-${role.id}`}
-            >
-              <div className={`h-2 bg-gradient-to-r ${role.color}`}></div>
-              <CardHeader className="text-center pb-4">
-                <div className="text-4xl mb-3">{role.icon}</div>
-                <CardTitle className="text-xl font-bold text-gray-900">{role.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <CardDescription className="text-gray-600 text-sm leading-relaxed">
-                  {role.description}
-                </CardDescription>
+      {/* Login Form */}
+      <div className="container mx-auto px-6 py-12">
+        <div className="max-w-md mx-auto">
+          <Card className="shadow-xl border-0">
+            <CardHeader className="text-center pb-6">
+              <CardTitle className="text-2xl font-bold text-gray-900">Sign In</CardTitle>
+              <CardDescription className="text-gray-600">
+                Access your SDLC dashboard
+              </CardDescription>
+            </CardHeader>
+            
+            <CardContent>
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Email Address
+                  </label>
+                  <Input
+                    type="email"
+                    value={loginForm.email}
+                    onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+                    placeholder="Enter your email"
+                    required
+                    data-testid="email-input"
+                    className="w-full"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Password
+                  </label>
+                  <Input
+                    type="password"
+                    value={loginForm.password}
+                    onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                    placeholder="Enter your password"
+                    required
+                    data-testid="password-input"
+                    className="w-full"
+                  />
+                </div>
+                
                 <Button 
-                  variant="outline" 
-                  className="mt-4 w-full group-hover:bg-gray-900 group-hover:text-white transition-colors"
-                  data-testid={`role-button-${role.id}`}
+                  type="submit" 
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  disabled={isLoading}
+                  data-testid="signin-button"
                 >
-                  Enter Dashboard
+                  {isLoading ? 'Signing In...' : 'Sign In'}
                 </Button>
-              </CardContent>
-            </Card>
-          ))}
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Demo Users Section */}
+          <Card className="mt-8 shadow-lg border-0">
+            <CardHeader className="text-center pb-4">
+              <CardTitle className="text-lg font-semibold text-gray-900">Demo Users</CardTitle>
+              <CardDescription className="text-sm text-gray-600">
+                Click on any user to auto-fill login credentials
+              </CardDescription>
+            </CardHeader>
+            
+            <CardContent>
+              <div className="space-y-3">
+                {DEMO_USERS.map((user) => (
+                  <div 
+                    key={user.email}
+                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
+                    onClick={() => handleDemoLogin(user)}
+                    data-testid={`demo-user-${user.role}`}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                        {user.name.charAt(0)}
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">{user.name}</p>
+                        <p className="text-xs text-gray-600">{user.email}</p>
+                      </div>
+                    </div>
+                    <div className="text-xs text-gray-500">Click to login</div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Quick Info */}
+          <div className="mt-6 text-center">
+            <p className="text-sm text-gray-600">
+              All demo accounts use password: <span className="font-mono bg-gray-100 px-2 py-1 rounded">password</span>
+            </p>
+          </div>
         </div>
       </div>
 
       {/* Features Overview */}
-      <div className="bg-gray-50 py-16">
+      <div className="bg-gray-50 py-12">
         <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">Complete SDLC Management</h3>
-            <p className="text-gray-600">From requirements to deployment and monitoring</p>
-          </div>
-          
           <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                <span className="text-2xl text-white">📋</span>
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                <span className="text-lg text-white">📋</span>
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2">Requirements Management</h4>
-              <p className="text-sm text-gray-600">Capture, review, and track project requirements from clients</p>
+              <h4 className="font-semibold text-gray-900 mb-2 text-sm">Requirements</h4>
+              <p className="text-xs text-gray-600">Manage project requirements</p>
             </div>
             
             <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                <span className="text-2xl text-white">⚡</span>
+              <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                <span className="text-lg text-white">⚡</span>
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2">Task & Development</h4>
-              <p className="text-sm text-gray-600">Convert requirements to tasks and track development progress</p>
+              <h4 className="font-semibold text-gray-900 mb-2 text-sm">Development</h4>
+              <p className="text-xs text-gray-600">Track development progress</p>
             </div>
             
             <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                <span className="text-2xl text-white">🧪</span>
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                <span className="text-lg text-white">🧪</span>
               </div>
-              <h4 className="font-semibold text-gray-900 mb-2">Testing & Quality</h4>
-              <p className="text-sm text-gray-600">Comprehensive testing workflows and bug tracking</p>
+              <h4 className="font-semibold text-gray-900 mb-2 text-sm">Testing</h4>
+              <p className="text-xs text-gray-600">Quality assurance workflows</p>
             </div>
           </div>
         </div>
