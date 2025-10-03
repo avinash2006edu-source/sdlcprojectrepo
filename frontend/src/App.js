@@ -249,7 +249,7 @@ const ClientDashboard = () => {
                   <SelectTrigger data-testid="priority-select">
                     <SelectValue placeholder="Select priority" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="z-50" sideOffset={4}>
                     <SelectItem value="low">Low</SelectItem>
                     <SelectItem value="medium">Medium</SelectItem>
                     <SelectItem value="high">High</SelectItem>
