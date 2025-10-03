@@ -864,10 +864,11 @@ const TesterDashboard = () => {
 
   const executeTestCase = async (testCaseId, status, actualResult) => {
     try {
+      const savedUser = JSON.parse(localStorage.getItem('sdlc_user') || '{}');
       await axios.put(`${API}/test-cases/${testCaseId}`, {
         status,
         actual_result: actualResult,
-        executed_by: 'Tester'
+        executed_by: savedUser.name || 'Tester'
       });
       toast.success('Test case updated');
       fetchData();
