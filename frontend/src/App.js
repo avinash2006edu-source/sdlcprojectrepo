@@ -685,9 +685,10 @@ const DeveloperDashboard = () => {
 
   const fetchTasks = async () => {
     try {
+      const savedUser = JSON.parse(localStorage.getItem('sdlc_user') || '{}');
       const [allTasks, assignedTasks] = await Promise.all([
         axios.get(`${API}/tasks`),
-        axios.get(`${API}/tasks?assigned_developer=Developer`)
+        axios.get(`${API}/tasks?assigned_developer=${encodeURIComponent(savedUser.name || 'Developer')}`)
       ]);
       setTasks(allTasks.data);
       setMyTasks(assignedTasks.data);
