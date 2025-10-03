@@ -708,7 +708,11 @@ const DeveloperDashboard = () => {
 
   const assignToMe = async (taskId) => {
     try {
-      await axios.put(`${API}/tasks/${taskId}`, { assigned_developer: 'Developer', status: 'in_progress' });
+      const savedUser = JSON.parse(localStorage.getItem('sdlc_user') || '{}');
+      await axios.put(`${API}/tasks/${taskId}`, { 
+        assigned_developer: savedUser.name || 'Developer', 
+        status: 'in_progress' 
+      });
       toast.success('Task assigned to you');
       fetchTasks();
     } catch (error) {
