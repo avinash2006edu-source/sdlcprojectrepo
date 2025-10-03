@@ -458,13 +458,14 @@ const ManagerDashboard = () => {
 
   const createTask = async () => {
     try {
+      const savedUser = JSON.parse(localStorage.getItem('sdlc_user') || '{}');
       const payload = {
         requirement_id: selectedRequirement.id,
         title: newTask.title,
         description: newTask.description,
         priority: newTask.priority,
         estimated_hours: newTask.estimated_hours ? parseInt(newTask.estimated_hours) : null,
-        created_by: 'Manager'
+        created_by: savedUser.name || 'Manager'
       };
       await axios.post(`${API}/tasks`, payload);
       toast.success('Task created successfully');
