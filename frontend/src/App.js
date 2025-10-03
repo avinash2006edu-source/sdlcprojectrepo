@@ -1224,22 +1224,27 @@ function App() {
                       <div className="flex items-center gap-4">
                         <h1 className="text-xl font-bold text-gray-900">SDLC Manager</h1>
                         <Badge variant="outline" className="capitalize">
-                          {selectedRole} Dashboard
+                          {currentUser?.name || selectedRole} Dashboard
                         </Badge>
                       </div>
-                      <Button 
-                        variant="outline" 
-                        onClick={handleLogout}
-                        data-testid="logout-btn"
-                      >
-                        Switch Role
-                      </Button>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm text-gray-600">
+                          {currentUser?.email}
+                        </span>
+                        <Button 
+                          variant="outline" 
+                          onClick={handleLogout}
+                          data-testid="logout-btn"
+                        >
+                          Logout
+                        </Button>
+                      </div>
                     </div>
                   </div>
                   {renderDashboard()}
                 </div>
               ) : (
-                <RoleSelection onRoleSelect={handleRoleSelect} />
+                <LoginPage onLogin={handleLogin} />
               )
             } 
           />
