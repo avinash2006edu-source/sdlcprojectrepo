@@ -843,13 +843,14 @@ const TesterDashboard = () => {
 
   const createTestCase = async () => {
     try {
+      const savedUser = JSON.parse(localStorage.getItem('sdlc_user') || '{}');
       const payload = {
         task_id: selectedTask.id,
         title: newTestCase.title,
         description: newTestCase.description,
         steps: newTestCase.steps.filter(step => step.trim() !== ''),
         expected_result: newTestCase.expected_result,
-        created_by: 'Tester'
+        created_by: savedUser.name || 'Tester'
       };
       await axios.post(`${API}/test-cases`, payload);
       toast.success('Test case created successfully');
