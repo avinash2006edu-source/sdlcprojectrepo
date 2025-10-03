@@ -879,12 +879,13 @@ const TesterDashboard = () => {
 
   const createBug = async () => {
     try {
+      const savedUser = JSON.parse(localStorage.getItem('sdlc_user') || '{}');
       const payload = {
         task_id: selectedTask.id,
         title: newBug.title,
         description: newBug.description,
         severity: newBug.severity,
-        reported_by: 'Tester'
+        reported_by: savedUser.name || 'Tester'
       };
       await axios.post(`${API}/bugs`, payload);
       toast.success('Bug reported successfully');
