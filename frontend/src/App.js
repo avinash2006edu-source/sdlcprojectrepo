@@ -260,8 +260,10 @@ const ClientDashboard = () => {
 
   const createRequirement = async () => {
     try {
+      const savedUser = JSON.parse(localStorage.getItem('sdlc_user') || '{}');
       const payload = {
         ...newRequirement,
+        client_name: newRequirement.client_name || savedUser.email || 'Demo User',
         estimated_hours: newRequirement.estimated_hours ? parseInt(newRequirement.estimated_hours) : null
       };
       await axios.post(`${API}/requirements`, payload);
